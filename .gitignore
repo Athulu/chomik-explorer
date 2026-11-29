@@ -16,3 +16,4 @@ test/fixtures.zip
 test/raport-*.md
 __pycache__/
 tools/gvfs_chomikujclient.c
+tools/gh.exe
