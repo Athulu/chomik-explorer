@@ -1,0 +1,48 @@
+{
+  "info": {
+    "_postman_id": "example",
+    "name": "Chomikuj.pl — dane logowania do testów (PRZYKŁAD)",
+    "description": "Skopiuj ten plik jako Chomikuj.postman_collection.json i uzupełnij login oraz hasło konta testowego. Plik z prawdziwymi danymi NIE jest w repozytorium (wpis w .gitignore). Alternatywnie ustaw zmienne środowiskowe CHOMIK_LOGIN i CHOMIK_PASSWORD.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Logowanie",
+      "item": [
+        {
+          "name": "Zaloguj się",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "https://chomikuj.pl/action/Login/TopBarLogin",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "__RequestVerificationToken",
+                  "value": "PRZYKLADOWY_TOKEN",
+                  "type": "text"
+                },
+                {
+                  "key": "ReturnUrl",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "Login",
+                  "value": "TWOJ_LOGIN",
+                  "type": "text"
+                },
+                {
+                  "key": "Password",
+                  "value": "TWOJE_HASLO",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

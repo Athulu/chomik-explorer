@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'"
+    />
+    <title>Chomik Explorer</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- ===================== LOGIN ===================== -->
+      <section id="login-view" class="login-view">
+        <div class="login-card">
+          <div class="login-brand">
+            <span class="logo-mark" aria-hidden="true"></span>
+            <div>
+              <h1>Chomik Explorer</h1>
+              <p>Twoje pliki z chomikuj.pl — wygodnie, na pulpicie</p>
+            </div>
+          </div>
+          <form id="login-form" autocomplete="on">
+            <label class="field">
+              <span>Login</span>
+              <input id="login-user" type="text" autocomplete="username" spellcheck="false" placeholder="Twój login" required />
+            </label>
+            <label class="field">
+              <span>Hasło</span>
+              <input id="login-pass" type="password" autocomplete="current-password" placeholder="Twoje hasło" required />
+            </label>
+            <label class="checkbox-row">
+              <input id="login-remember" type="checkbox" checked />
+              <span>Zapamiętaj mnie na tym urządzeniu</span>
+            </label>
+            <p id="login-note" class="login-note" hidden>
+              Hasło zapisujemy lokalnie, zaszyfrowane systemowo (DPAPI / kwallet).
+            </p>
+            <p id="login-error" class="form-error" hidden></p>
+            <button id="login-submit" type="submit" class="btn btn-primary btn-block">
+              <span class="btn-label">Zaloguj się</span>
+              <span class="spinner" hidden></span>
+            </button>
+          </form>
+          <p class="login-foot">
+            Nieoficjalny klient oparty o aplikację mobilną chomikuj.pl.
+            Obowiązują limity transferu Twojego konta.
+          </p>
+        </div>
+      </section>
+
+      <!-- ===================== MAIN ===================== -->
+      <section id="main-view" class="main-view" hidden>
+        <aside class="sidebar">
+          <div class="brand">
+            <span class="logo-mark" aria-hidden="true"></span>
+            <span class="brand-name">Chomik Explorer</span>
+          </div>
+
+          <div class="account-card" id="account-card">
+            <div class="avatar" id="account-avatar"></div>
+            <div class="account-meta">
+              <div class="account-name" id="account-name">…</div>
+              <div class="account-balance" id="account-balance">…</div>
+            </div>
+          </div>
+
+          <nav class="side-nav">
+            <button class="nav-item active" data-route="files">
+              <span class="nav-icon" data-icon="folder"></span> Moje pliki
+            </button>
+            <button class="nav-item" data-route="search">
+              <span class="nav-icon" data-icon="search"></span> Szukaj
+            </button>
+            <button class="nav-item" data-route="transfers">
+              <span class="nav-icon" data-icon="download"></span> Transfery
+              <span class="nav-badge" id="transfer-badge" hidden>0</span>
+            </button>
+            <button class="nav-item" data-route="settings">
+              <span class="nav-icon" data-icon="cog"></span> Ustawienia
+            </button>
+          </nav>
+
+          <div class="sidebar-foot">
+            <div class="transfer-line" id="transfer-line"></div>
+            <button class="nav-item ghost" id="btn-logout">
+              <span class="nav-icon" data-icon="logout"></span> Wyloguj
+            </button>
+          </div>
+        </aside>
+
+        <div class="content">
+          <!-- ============ FILES ROUTE ============ -->
+          <main class="route" id="route-files">
+            <header class="route-head">
+              <div class="toolbar">
+                <div class="nav-btns">
+                  <button class="icon-btn" id="btn-back" title="Wstecz" disabled>
+                    <span data-icon="back"></span>
+                  </button>
+                  <button class="icon-btn" id="btn-up" title="Folder nadrzędny" disabled>
+                    <span data-icon="up"></span>
+                  </button>
+                  <button class="icon-btn" id="btn-refresh" title="Odśwież">
+                    <span data-icon="refresh"></span>
+                  </button>
+                </div>
+                <nav class="breadcrumbs" id="breadcrumbs" aria-label="Ścieżka"></nav>
+                <div class="toolbar-right">
+                  <div class="searchbox">
+                    <span class="searchbox-icon" data-icon="search"></span>
+                    <input id="filter-input" type="search" placeholder="Filtruj w tym folderze…" />
+                  </div>
+                  <button
+                    class="icon-btn btn-accent"
+                    id="btn-download-selected"
+                    disabled
+                    title="Pobierz zaznaczone pliki"
+                  >
+                    <span data-icon="download"></span>
+                    <span class="icon-badge" id="sel-count" hidden></span>
+                  </button>
+                  <button
+                    class="icon-btn"
+                    id="btn-upload"
+                    title="Wgraj pliki z komputera do tego folderu"
+                  >
+                    <span data-icon="upload"></span>
+                  </button>
+                  <div class="view-switch" role="tablist">
+                    <button class="icon-btn active" id="view-grid" title="Siatka" data-view="grid">
+                      <span data-icon="grid"></span>
+                    </button>
+                    <button class="icon-btn" id="view-list" title="Lista" data-view="list">
+                      <span data-icon="list"></span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </header>
+
+            <div class="route-body">
+              <div id="files-area" class="files-area grid" aria-live="polite"></div>
+              <div class="load-more-wrap">
+                <button class="btn btn-ghost" id="btn-load-more" hidden>Załaduj więcej</button>
+              </div>
+            </div>
+
+            <div id="download-dock" class="download-dock" hidden>
+              <div class="dock-head" id="dock-head">
+                <span data-icon="download"></span>
+                <span id="dock-title">Transfery</span>
+                <span class="dock-summary" id="dock-summary"></span>
+                <button class="icon-btn small" id="dock-expand" title="Rozwiń / zwiń">
+                  <span data-icon="chevron-up"></span>
+                </button>
+              </div>
+              <div class="dock-list" id="dock-list"></div>
+            </div>
+          </main>
+
+          <!-- ============ SEARCH ROUTE ============ -->
+          <main class="route" id="route-search" hidden>
+            <header class="route-head">
+              <div class="toolbar">
+                <h2 class="route-title">Szukaj</h2>
+                <div class="searchbox wide">
+                  <span class="searchbox-icon" data-icon="search"></span>
+                  <input id="search-input" type="search" placeholder="Szukaj plików na chomikuj.pl…" />
+                </div>
+              </div>
+            </header>
+            <div class="route-body">
+              <div id="search-status" class="status-line"></div>
+              <div id="search-results" class="files-area grid" aria-live="polite"></div>
+              <div class="load-more-wrap">
+                <button class="btn btn-ghost" id="btn-search-more" hidden>Załaduj więcej</button>
+              </div>
+            </div>
+          </main>
+
+          <!-- ============ TRANSFERS ROUTE ============ -->
+          <main class="route" id="route-transfers" hidden>
+            <header class="route-head">
+              <div class="toolbar">
+                <h2 class="route-title">Transfery</h2>
+                <div class="toolbar-right">
+                  <button class="icon-btn" id="btn-clear-transfers" title="Wyczyść zakończone">
+                    <span data-icon="trash"></span>
+                  </button>
+                </div>
+              </div>
+            </header>
+            <div class="route-body">
+              <div id="transfers-list" class="transfers-list"></div>
+            </div>
+          </main>
+
+          <!-- ============ SETTINGS ROUTE ============ -->
+          <main class="route" id="route-settings" hidden>
+            <header class="route-head">
+              <div class="toolbar">
+                <h2 class="route-title">Ustawienia</h2>
+              </div>
+            </header>
+            <div class="route-body narrow">
+              <div class="settings-card">
+                <h3>Pobieranie</h3>
+                <label class="field">
+                  <span>Folder pobierania</span>
+                  <div class="input-row">
+                    <input id="set-dir" type="text" readonly />
+                    <button class="btn btn-ghost" id="btn-pick-dir">Zmień…</button>
+                  </div>
+                </label>
+                <label class="field">
+                  <span>Jednoczesne pobierania (1–6)</span>
+                  <input id="set-concurrent" type="number" min="1" max="6" step="1" />
+                </label>
+              </div>
+              <div class="settings-card">
+                <h3>Wygląd</h3>
+                <label class="field">
+                  <span>Motyw</span>
+                  <select id="set-theme">
+                    <option value="dark">Ciemny</option>
+                    <option value="light">Jasny</option>
+                    <option value="system">Zgodny z systemem</option>
+                  </select>
+                </label>
+              </div>
+              <div class="settings-card">
+                <h3>Konto</h3>
+                <p class="muted">
+                  Dane logowania są przechowywane wyłącznie na tym urządzeniu.
+                  Hasło zapisujemy zaszyfrowane przez systemowy magazyn kluczy.
+                </p>
+                <button class="btn btn-ghost danger" id="btn-forget">Wyloguj i usuń zapisane dane</button>
+              </div>
+            </div>
+          </main>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================== OVERLAYS ===================== -->
+    <div id="modal-root"></div>
+    <div id="toasts"></div>
+    <div id="ctx-menu" class="ctx-menu" hidden></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
